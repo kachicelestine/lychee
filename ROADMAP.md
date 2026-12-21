@@ -86,7 +86,7 @@ Status: ✅ built on fixtures · 🚧 in progress · ⬜ planned
 - ✅ **G2 Motion and feedback.** Photos arc into the bag button on every add, confetti when an order is placed, and haptics on add, like and order. Reduced motion is respected.
 - ✅ **G3 Live Activity banner.** A Dynamic-Island-style pill for an active order or auction.
 - ✅ **G4 Onboarding.** `/welcome`: a product marquee, ship-to country, interests that tune the feed, notification choices, account options, and a welcome coupon with confetti.
-- ✅ **G5 Command palette.** ⌘K, Ctrl+K or "/": pages, products, sellers, categories, "Ship to…" and Liquid Glass levels, plus "Ask Yuan" for anything typed.
+- ✅ **G5 Command palette.** ⌘K, Ctrl+K or "/": pages, products, sellers, categories, "Ship to…" and Liquid Glass levels, plus "Ask Lychee" for anything typed.
 - ✅ **G6 Installable app (PWA).** A web manifest with shortcuts, generated icons, a production-only service worker with an `/offline` page, an offline banner (`experimental.useOffline`), and an install card in Me.
 - ✅ **G7 Empty states and 404.** A shared empty-state component, a "lost in customs" 404 with trending searches, and an empty bag that suggests what's selling.
 

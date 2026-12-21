@@ -1,6 +1,6 @@
 # Lychee
 
-[![CI](https://github.com/kachicelestine/yuan/actions/workflows/ci.yml/badge.svg)](https://github.com/kachicelestine/yuan/actions/workflows/ci.yml)
+[![CI](https://github.com/kachicelestine/lychee/actions/workflows/ci.yml/badge.svg)](https://github.com/kachicelestine/lychee/actions/workflows/ci.yml)
 
 A social-commerce marketplace: shoppable videos, live rooms and factory-direct prices on goods made in China, delivered to any country and paid in dollar stablecoins. Buyers' money is held in escrow and released to each shop when its parcel arrives.
 

@@ -17,7 +17,7 @@ Vercel → your project → Settings → Environment Variables, for Production. 
 | Name | Value |
 | --- | --- |
 | `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BRAND_SEAL`, `NEXT_PUBLIC_BRAND_TAGLINE` | The brand shown everywhere |
-| `NEXT_PUBLIC_SITE_URL` | The real address, e.g. `https://yuan-mu.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | The real address, e.g. `https://your-project.vercel.app` |
 | `DATABASE_URL` | Neon's pooled connection string |
 | `AUTH_SECRET` | A generated secret (32+ characters) |
 | `INTERNAL_TOKEN` | A different generated secret (32+ characters) |
@@ -66,7 +66,7 @@ Don't set `DEMO_DEPLOYMENT` on a public site. It allows on-screen sign-in codes 
 2. **Google Auth Platform → Branding**: the app's name, a support email and, if you like, its logo.
 3. **Audience**: *External*, then **Publish app**. Until it's published, only the test users you list can sign in.
 4. **Data access**: nothing to add. The site asks only for `openid` and `email`, which need no review from Google.
-5. **Clients → Create client → Web application**. Under *Authorised redirect URIs* add your site's address followed by `/api/auth/google/callback`, e.g. `https://yuan-mu.vercel.app/api/auth/google/callback`, exactly matching `NEXT_PUBLIC_SITE_URL`. If you move to your own domain, add that one too.
+5. **Clients → Create client → Web application**. Under *Authorised redirect URIs* add your site's address followed by `/api/auth/google/callback`, e.g. `https://your-project.vercel.app/api/auth/google/callback`, exactly matching `NEXT_PUBLIC_SITE_URL`. If you move to your own domain, add that one too.
 6. Put the client ID and secret in Vercel as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then redeploy.
 
 Google signs in Gmail and Google Workspace addresses, which Google runs and can vouch for. Anyone else is asked to use the email code: Google only checked their address once, and admins are recognised by their sign-in email.
