@@ -8,6 +8,7 @@
     "build:vercel": "tsx scripts/vercel-build.mts",
     "start": "next start",
     "preview": "tsx scripts/preview.mts",
+    "perf": "tsx scripts/perf.mts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
