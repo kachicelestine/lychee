@@ -9,6 +9,8 @@ export type Destination = Readonly<{
   country: string;
   /** The country's region, which sets the shipping zone from China. */
   region: string;
+  /** Its main city, where the platform's hub is. */
+  city: string;
   /** Extra days beyond the main city. */
   extraDays: number;
   freeShippingOver: Cents;

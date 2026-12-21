@@ -23,7 +23,7 @@ Parcels from China to shoppers travel by one of four kinds of service. Every opt
 | China–Africa specialists | Speedaf | 7–14 days | Nigeria, Ghana, Kenya, Uganda, Morocco | Own local networks in those countries. |
 | Freight (bulk) | Consolidated air cargo, shared-container sea freight (LCL) | Air 4–14 days, sea 10–50 | Everywhere | Booked through a freight forwarder and delivered by a local agent. Air from 21 kg (about $3.50–8/kg), sea from 100 kg (about $0.60–1.30/kg). Research: air to Lagos $5–11/kg in 5–10 days; DDP sea $140–290 per m³ in 27–44 days ([Welltrans](https://welltrans-logistics.com/?p=2494), [Sino-Shipping](https://www.sino-shipping.com/freight-china-nigeria/)). |
 
-A fifth kind, **local couriers** (GIG Logistics, Kwik, ABC Cargo in Nigeria; G4S, Fargo, Pickup Mtaani in Kenya; The Courier Guy, Pudo, Pargo in South Africa…), only work inside their country. They can carry the last leg only if the platform has a **hub** there that receives consolidated air cargo. Set `DELIVERY_HUBS` (e.g. `NG:Lagos,KE:Nairobi`) once a receiving agent exists, and those couriers appear as choices ("Air cargo to our Lagos hub, then GIG Logistics to your door"), along with collecting at the hub. Without a hub they're not offered, because nobody would be there to hand the parcel over.
+A fifth kind, **local couriers**, only work inside their country, so they carry the last leg from the platform's **hub** in the country's main city, which receives consolidated air cargo. Every country has a hub by default (`DELIVERY_HUBS=all`), and shoppers see a second group at checkout, "Local couriers in Nigeria": GIG Logistics, ABC Cargo, Kwik, Sendbox, NIPOST, Red Star, or collecting at the hub. About 110 countries have researched couriers ([src/modules/delivery/domain/local-couriers.ts](../src/modules/delivery/domain/local-couriers.ts): Yurtiçi and HepsiJET in Türkiye, InPost in Poland, Sameday and Fan Courier in Romania, Andreani and OCA in Argentina, Pathao and Steadfast in Bangladesh, Yalidine in Algeria, TCS and Leopards in Pakistan…), and every one of the 249 countries and territories has its national post. Shops are shown `DELIVERY_DROPOFF`, the forwarder in China that takes these parcels. **Each hub needs a receiving agent in that city**; until one exists for a country, list only the ready ones (`DELIVERY_HUBS=NG:Lagos,KE:Nairobi`) or switch hubs off (`none`).
 
 ### Coverage evidence
 
@@ -77,7 +77,8 @@ Every other country gets DHL, FedEx, UPS, EMS and China Post (delivered by its n
 
 | Name | What it does |
 | --- | --- |
-| `DELIVERY_HUBS` | Countries with a receiving hub, as `NG:Lagos,KE:Nairobi`. Adds local couriers and hub collection there. |
+| `DELIVERY_HUBS` | `all` (default): a hub in every country's main city, with its local couriers. `none`: carriers from China only. Or a list, `NG:Lagos,KE:Nairobi`. |
+| `DELIVERY_DROPOFF` | The freight forwarder in China that takes hub parcels, shown to shops, e.g. `Hongda Freight, 18 Jichang Road, Baiyun, Guangzhou`. |
 | `EASYSHIP_API_KEY` | Live express prices from Easyship instead of rate-card estimates. |
 
 ## Before relying on it

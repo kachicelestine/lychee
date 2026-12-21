@@ -1,4 +1,5 @@
-import { CARRIERS, COUNTRIES, FREIGHT, HUB_FREIGHT, POSTS, SERVICES, type CarrierKind, type Rate, type Service } from "./catalogue";
+import { CARRIERS, COUNTRIES, FREIGHT, HUB_FREIGHT, POSTS, SERVICES, type CarrierKind, type LocalCourier, type Rate, type Service } from "./catalogue";
+import { localFee, MORE_POSTS, researchedCouriers } from "./local-couriers";
 import { zoneOf, type Zone } from "./zones";
 
 // What a shopper chooses between at checkout: every company that can carry this order's
@@ -6,6 +7,12 @@ import { zoneOf, type Zone } from "./zones";
 
 /** A receiving point in the shopper's country, where local couriers take over. */
 export type Hub = Readonly<{ country: string; city: string }>;
+
+/** Where hubs are: one in every country's main city, or only the listed ones. */
+export type Hubs = "all" | readonly Hub[];
+
+/** The hub serving a country, if any. */
+export const hubFor = (hubs: Hubs, country: string, city: string): Hub | null => (hubs === "all" ? { country, city } : (hubs.find((h) => h.country === country) ?? null));
 
 export type DeliveryOption = Readonly<{
   /** A service id; `hub:<courier>` for a local courier from the hub, `hub:collect` to collect there. */
@@ -43,7 +50,7 @@ const STEP_GRAMS = 500;
 /** One parcel's price on a rate card: the first 500 g (or a freight minimum), then each further 500 g or part. */
 export const ratePrice = ([first, step]: Rate, grams: number, base = STEP_GRAMS) => first + Math.ceil(Math.max(0, grams - base) / STEP_GRAMS) * step;
 
-export const postOf = (country: string) => POSTS[country] ?? "the national post";
+export const postOf = (country: string) => POSTS[country] ?? MORE_POSTS[country] ?? "the national post";
 
 const carrier = (id: string) => CARRIERS.find((c) => c.id === id)!;
 
@@ -104,7 +111,7 @@ export function quoteDelivery(input: QuoteInput): DeliveryOption[] {
       website: "",
       estimate: true,
     });
-    for (const courier of COUNTRIES[input.country]?.couriers ?? []) {
+    for (const courier of localCouriers(input.country, zone)) {
       options.push({
         id: `hub:${courier.id}`,
         company: courier.name,
@@ -129,7 +136,16 @@ export function cheapestDelivery(input: Omit<QuoteInput, "parcels"> & { grams: n
   return quoteDelivery({ ...input, parcels: [input.grams] })[0] ?? null;
 }
 
-/** The companies working inside a country, for showing what's available there. */
-export function localCouriers(country: string) {
-  return COUNTRIES[country]?.couriers ?? [];
+/**
+ * The couriers working inside a country: the researched ones, and always its national post
+ * (door delivery or collection at a post office), which reaches every address.
+ */
+export function localCouriers(country: string, zone: Zone): LocalCourier[] {
+  const couriers = [...(COUNTRIES[country]?.couriers ?? researchedCouriers(country, zone))];
+  const post = POSTS[country] ?? MORE_POSTS[country];
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!couriers.some((c) => post && (norm(c.name).includes(norm(post)) || norm(post).includes(norm(c.name))))) {
+    couriers.push({ id: "post", name: post ?? "National post", website: "", handover: "door", fee: Math.round(localFee(country, zone) * 0.8), days: [2, 7], note: "Door delivery, or collect at a post office" });
+  }
+  return couriers;
 }

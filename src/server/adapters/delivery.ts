@@ -7,7 +7,7 @@ export class DeliveryOptions implements DeliveryQuotes {
   constructor(private readonly delivery: Delivery) {}
 
   async options(d: Destination, parcels: readonly number[], valueCents: Cents, category: string): Promise<DeliveryChoice[]> {
-    const options = await this.delivery.options({ country: d.country, region: d.region, extraDays: d.extraDays, parcels, valueCents, category });
+    const options = await this.delivery.options({ country: d.country, region: d.region, city: d.city, extraDays: d.extraDays, parcels, valueCents, category });
     return options.map((o) => ({ id: o.id, company: o.company, service: o.service, deliveredBy: o.deliveredBy, days: o.days, price: money.cents(o.price), estimate: o.estimate, kind: o.kind }));
   }
 }

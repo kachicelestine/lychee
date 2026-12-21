@@ -37,8 +37,8 @@ type DeliveryChoice = {
   estimate: boolean;
 };
 
-/** The cheapest few are shown; the rest are a tap away. */
-const SHOWN = 4;
+/** The cheapest few of each group are shown; the rest are a tap away. */
+const SHOWN = 3;
 
 const HOLD_MS = 1200;
 
@@ -128,7 +128,15 @@ export function Checkout({ rails: available, signedIn }: { rails: string[]; sign
   const shipPrice = (o: DeliveryChoice) => (free ? Math.max(0, o.price - (options[0]?.price ?? 0)) : o.price);
   const shipCost = chosen ? shipPrice(chosen) : 0;
   const fastest = options.reduce<DeliveryChoice | null>((best, o) => (!best || o.days[1] < best.days[1] ? o : best), null);
-  const visible = allChoices ? options : options.filter((o, i) => i < SHOWN || o.id === chosen?.id);
+  // Carriers that bring it from China to the door, then the country's own couriers via our hub there.
+  const hub = options.find((o) => o.id === "hub:collect");
+  const deliveryGroups = [
+    { title: "From China to your door", note: null, items: options.filter((o) => o.kind !== "hub") },
+    { title: `Local couriers in ${market.name}`, note: hub ? `Flown in with other orders to ${hub.company.replace(/^Our /, "our ")}, then the courier you pick takes it on.` : null, items: options.filter((o) => o.kind === "hub") },
+  ]
+    .filter((g) => g.items.length)
+    .map((g) => ({ ...g, shown: allChoices ? g.items : g.items.filter((o, i) => i < SHOWN || o.id === chosen?.id) }));
+  const hidden = deliveryGroups.reduce((n, g) => n + g.items.length - g.shown.length, 0);
   const combineSaving = 0;
   const walletCoupons = useCoupons({ ids: wallet }) ?? [];
   const coupon = bestCoupon(
@@ -259,8 +267,12 @@ export function Checkout({ rails: available, signedIn }: { rails: string[]; sign
               <p className="mt-0.5 mb-3 text-xs text-ink-3">
                 {options.length === 1 ? "One company can" : `${options.length} companies can`} take this order. Pick one and the shop ships with it.
               </p>
-              <div className="flex flex-col gap-2">
-                {visible.map((o) => (
+              {deliveryGroups.map((g) => (
+              <div key={g.title} className="mt-3 first-of-type:mt-0">
+                <h3 className="text-xs font-semibold text-ink-2">{g.title}</h3>
+                {g.note && <p className="text-[11px] leading-snug text-ink-3">{g.note}</p>}
+              <div className="mt-1.5 flex flex-col gap-2">
+                {g.shown.map((o) => (
                   <label
                     key={o.id}
                     className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-[18px] px-3 py-2.5 transition-[background,box-shadow] ${chosen?.id === o.id ? "bg-white/15 shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.85)]" : "glass-inset"}`}
@@ -282,7 +294,9 @@ export function Checkout({ rails: available, signedIn }: { rails: string[]; sign
                   </label>
                 ))}
               </div>
-              {options.length > SHOWN && (
+              </div>
+              ))}
+              {(hidden > 0 || allChoices) && (
                 <button type="button" onClick={() => setAllChoices((v) => !v)} className="mt-2.5 text-[13px] font-semibold text-agent">
                   {allChoices ? "Show fewer" : `Show all ${options.length} companies`}
                 </button>

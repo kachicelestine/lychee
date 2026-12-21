@@ -1,8 +1,10 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { makeDelivery, type LiveRates } from "./application/delivery";
 import { EasyshipRates } from "./infrastructure/easyship-rates";
 import { CARRIERS, COUNTRIES, FREIGHT, SERVICES } from "./domain/catalogue";
-import { cheapestDelivery, quoteDelivery, ratePrice } from "./domain/quote";
+import { LOCAL_COURIERS, MORE_POSTS } from "./domain/local-couriers";
+import { cheapestDelivery, hubFor, localCouriers, postOf, quoteDelivery, ratePrice } from "./domain/quote";
 import { trackingLink } from "./domain/tracking";
 import { parseWeight, shippingGrams } from "./domain/weight";
 import { zoneOf } from "./domain/zones";
@@ -75,7 +77,8 @@ describe("rate cards", () => {
     expect(ng.find((o) => o.id === "dhl-express-worldwide")?.deliveredBy).toBe("DHL Express");
     const gb = quoteDelivery({ ...uk, parcels: [800] });
     expect(gb.find((o) => o.id === "yunexpress-direct")?.deliveredBy).toBe("Royal Mail, Evri, DPD or Yodel");
-    expect(quoteDelivery({ country: "CD", region: "Africa", parcels: [800] }).find((o) => o.id === "ems")?.deliveredBy).toBe("the national post");
+    expect(quoteDelivery({ country: "CD", region: "Africa", parcels: [800] }).find((o) => o.id === "ems")?.deliveredBy).toBe("SCPT");
+    expect(quoteDelivery({ country: "GS", region: "Asia-Pacific", parcels: [800] }).find((o) => o.id === "ems")?.deliveredBy).toBe("the national post");
   });
 
   it("adds the country's own couriers when the platform has a hub there", () => {
@@ -88,6 +91,35 @@ describe("rate cards", () => {
     expect(withHub.map((o) => o.id)).toEqual(expect.arrayContaining(["hub:kwik", "hub:abc-cargo", "hub:nipost"]));
     // A hub elsewhere adds nothing here.
     expect(quoteDelivery({ ...uk, parcels: [800], hub: { country: "NG", city: "Lagos" } }).some((o) => o.kind === "hub")).toBe(false);
+  });
+
+  it("has local couriers in every country: researched ones, and always the national post", () => {
+    const countries = JSON.parse(fs.readFileSync("src/modules/markets/infrastructure/seed/countries.json", "utf8")) as { code: string; region: string }[];
+    for (const { code, region } of countries) {
+      const couriers = localCouriers(code, zoneOf(code, region));
+      expect(couriers.length, code).toBeGreaterThan(0);
+      expect(couriers.every((c) => c.fee > 0 && c.name.trim().length > 1), code).toBe(true);
+      expect(new Set(couriers.map((c) => c.id)).size, code).toBe(couriers.length);
+    }
+    // A known post counts once, whether researched or added.
+    expect(localCouriers("TR", "middle-east").map((c) => c.name)).toEqual(expect.arrayContaining(["Yurtiçi Kargo", "HepsiJET", "PTT Kargo"]));
+    expect(localCouriers("TR", "middle-east").filter((c) => /PTT/.test(c.name))).toHaveLength(1);
+    expect(localCouriers("BJ", "africa").map((c) => c.name)).toEqual(["Gozem", "La Poste du Bénin"]);
+    expect(localCouriers("TV", "south-asia-oceania").map((c) => c.name)).toEqual(["Tuvalu Post"]);
+    expect(postOf("GP")).toBe("La Poste");
+    // Every researched country is a real market.
+    const codes = new Set(countries.map((c) => c.code));
+    expect(Object.keys(LOCAL_COURIERS).filter((c) => !codes.has(c))).toEqual([]);
+    expect(Object.keys(MORE_POSTS).filter((c) => !codes.has(c))).toEqual([]);
+  });
+
+  it("puts a hub in every country's main city by default, or only where listed", () => {
+    expect(hubFor("all", "TR", "Istanbul")).toEqual({ country: "TR", city: "Istanbul" });
+    expect(hubFor([{ country: "NG", city: "Lagos" }], "TR", "Istanbul")).toBeNull();
+    expect(hubFor([], "NG", "Lagos")).toBeNull();
+    const turkey = quoteDelivery({ country: "TR", region: "Middle East", parcels: [800], hub: hubFor("all", "TR", "Istanbul") });
+    expect(turkey.find((o) => o.company === "Yurtiçi Kargo")).toMatchObject({ kind: "hub", deliveredBy: "Yurtiçi Kargo" });
+    expect(turkey.find((o) => o.id === "hub:collect")?.company).toBe("Our Istanbul hub");
   });
 
   it("keeps the catalogue consistent", () => {
@@ -126,7 +158,7 @@ describe("tracking links", () => {
 });
 
 describe("live rates", () => {
-  const input = { ...uk, parcels: [800], valueCents: 4000 };
+  const input = { ...uk, city: "London", parcels: [800], valueCents: 4000 };
 
   it("replaces a carrier's estimate with its live price, and re-sorts", async () => {
     const live: LiveRates = { quote: async () => new Map([["dhl", { price: 100, days: [2, 3] as const }]]) };

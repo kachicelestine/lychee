@@ -4,7 +4,7 @@ import { z } from "zod";
 import { serverEnv } from "@/config/server-env";
 import type { AskBlock, AskEvent, AskTurn } from "@/lib/ask";
 import { deliveryEstimate, landedCost, shiftDelivery } from "@/lib/landed";
-import { quoteDelivery, shippingGrams } from "@/modules/delivery";
+import { hubFor, quoteDelivery, shippingGrams } from "@/modules/delivery";
 import type { MarketView } from "@/modules/markets";
 import type { ProductView } from "@/modules/catalog";
 import { money } from "@/shared/kernel";
@@ -196,7 +196,7 @@ async function runTool(name: string, raw: unknown, ctx: Ctx): Promise<string> {
       const q = z.object({ slug: Slug, qty: z.number().int().min(1).max(10_000) }).parse(input);
       const [p] = await products(ctx, [q.slug]);
       if (!p) return JSON.stringify({ error: "No live listing with that slug." });
-      const options = quoteDelivery({ country: ctx.market.code, region: ctx.market.region, extraDays: ctx.market.extraDays, parcels: [shippingGrams(p) * q.qty] });
+      const options = quoteDelivery({ country: ctx.market.code, region: ctx.market.region, extraDays: ctx.market.extraDays, parcels: [shippingGrams(p) * q.qty], hub: hubFor(serverEnv.DELIVERY_HUBS, ctx.market.code, ctx.market.city) });
       if (!options.length) return JSON.stringify({ companies: [], note: "Too heavy for parcel carriers; the shop can quote freight." });
       return JSON.stringify({
         country: ctx.market.name,

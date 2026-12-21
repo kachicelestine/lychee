@@ -8,7 +8,7 @@ const input = (patch: Partial<PricingInput> = {}): PricingInput => ({
     { unitPrice: cents(3400), qty: 2, dutyRate: 0.12, sellerId: "streetlab", shipsFrom: "Guangzhou", grams: 500 },
     { unitPrice: cents(1500), qty: 1, dutyRate: 0.04, sellerId: "pals", shipsFrom: "Dongguan", grams: 300 },
   ],
-  destination: { country: "NG", region: "Africa", extraDays: 3, freeShippingOver: cents(6000), vatRate: 0.075 },
+  destination: { country: "NG", region: "Africa", city: "Lagos", extraDays: 3, freeShippingOver: cents(6000), vatRate: 0.075 },
   delivery: { price: cents(900), cheapest: cents(900) },
   combineParcels: true,
   payDutiesNow: true,
@@ -51,7 +51,7 @@ describe("priceOrder", () => {
     const p = priceOrder(input({ payDutiesNow: false }));
     expect(p.total).toBe(8300);
     expect(p.dueAtDoor).toBe(876 + 688);
-    expect(priceOrder(input({ destination: { country: "CD", region: "Africa", extraDays: 3, freeShippingOver: cents(6000), vatRate: null } })).vat).toBe(0);
+    expect(priceOrder(input({ destination: { country: "CD", region: "Africa", city: "Kinshasa", extraDays: 3, freeShippingOver: cents(6000), vatRate: null } })).vat).toBe(0);
   });
 
   it("applies coupons only when the qualifying spend is met", () => {

@@ -5,8 +5,9 @@ import type { Market } from "./types";
  * The cheapest delivery company for `qty` of a product to the market, in USD, and how many
  * companies can take it; null when none can (too heavy for parcel carriers).
  */
-export function deliveryEstimate(product: { category: string; specs: readonly (readonly [string, string])[] }, qty: number, market: Pick<Market, "code" | "region" | "extraDays">) {
-  const options = quoteDelivery({ country: market.code, region: market.region, extraDays: market.extraDays, parcels: [shippingGrams(product) * Math.max(1, qty)] });
+export function deliveryEstimate(product: { category: string; specs: readonly (readonly [string, string])[] }, qty: number, market: Pick<Market, "code" | "region" | "city" | "extraDays">) {
+  // Assumes a hub in the country's main city, as the site does unless DELIVERY_HUBS says otherwise.
+  const options = quoteDelivery({ country: market.code, region: market.region, extraDays: market.extraDays, parcels: [shippingGrams(product) * Math.max(1, qty)], hub: { country: market.code, city: market.city } });
   return options[0] ? { price: options[0].price / 100, companies: options.length, days: options[0].days } : null;
 }
 

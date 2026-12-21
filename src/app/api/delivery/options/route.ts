@@ -32,6 +32,7 @@ export async function POST(request: Request) {
   const options = await (await services()).delivery.options({
     country,
     region: market.region,
+    city: market.city,
     extraDays: market.extraDays,
     parcels,
     valueCents: Math.round(weighed.reduce((n, l) => n + l.value, 0) * 100),

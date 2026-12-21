@@ -48,14 +48,22 @@ const schema = z
     RESEND_API_KEY: optional(z.string().startsWith("re_", "must be a Resend key (re_…)")),
     EMAIL_FROM: optional(z.string().min(3)),
     /**
-     * Countries where the platform receives consolidated air cargo and local couriers take
-     * over, as "NG:Lagos,GH:Accra". Unset: shoppers choose among carriers that deliver from China.
+     * Where the platform receives consolidated air cargo and local couriers take over. "all"
+     * (the default): every country's main city. "none": only carriers that deliver from China.
+     * Or a list, as "NG:Lagos,GH:Accra".
      */
     DELIVERY_HUBS: z
       .string()
-      .default("")
-      .transform((v) => v.split(",").map((h) => h.trim()).filter(Boolean).map((h) => ({ country: h.slice(0, 2).toUpperCase(), city: h.slice(3).trim() })))
-      .refine((hubs) => hubs.every((h) => /^[A-Z]{2}$/.test(h.country) && h.city.length > 0), "write hubs as COUNTRY:City, comma-separated, e.g. NG:Lagos,GH:Accra"),
+      .default("all")
+      .transform((v): "all" | { country: string; city: string }[] => {
+        const value = v.trim();
+        if (value === "" || value.toLowerCase() === "all") return "all";
+        if (value.toLowerCase() === "none") return [];
+        return value.split(",").map((h) => h.trim()).filter(Boolean).map((h) => ({ country: h.slice(0, 2).toUpperCase(), city: h.slice(3).trim() }));
+      })
+      .refine((hubs) => hubs === "all" || hubs.every((h) => /^[A-Z]{2}$/.test(h.country) && h.city.length > 0), "write hubs as COUNTRY:City, comma-separated, e.g. NG:Lagos,GH:Accra (or all, or none)"),
+    /** Shown to shops for orders going through a hub: who takes the parcel in China and where, e.g. "Hongda Freight, 3F, 18 Jichang Road, Baiyun, Guangzhou". */
+    DELIVERY_DROPOFF: optional(z.string().min(5).max(300)),
     /** Easyship API token (scope public.rate:read): live express prices at checkout instead of rate-card estimates. */
     EASYSHIP_API_KEY: optional(z.string().min(20)),
     /** "Continue with Google": an OAuth client (Google Cloud console, Web application). Without the pair, the button hides. */

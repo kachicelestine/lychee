@@ -28,6 +28,8 @@ type Props = {
   money: ShopMoney | null;
   /** Open quote requests this shop hasn't answered. */
   newRequests?: number;
+  /** Where shops hand over parcels going through a hub (the freight forwarder in China). */
+  dropoff?: string | null;
   /** Blind boxes in each order: which figure to send. */
   boxes?: Record<string, { seriesTitle: string; caseNumber: number; index: number; figure: { name: string; secret: boolean } }[]>;
 };
@@ -44,7 +46,7 @@ const PARCEL: Record<string, { label: string; tone: string }> = {
 };
 
 /** Everything a shop runs on: listings, orders, buyers' questions and the storefront. */
-export function SellerDashboard({ seller, storefront, listings, orders, questions, money: funds, newRequests = 0, boxes = {} }: Props) {
+export function SellerDashboard({ seller, storefront, listings, orders, questions, money: funds, newRequests = 0, boxes = {}, dropoff = null }: Props) {
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) || "listings");
   const money = useMoney();
@@ -216,7 +218,7 @@ export function SellerDashboard({ seller, storefront, listings, orders, question
                     <b className="font-semibold">{markets.find((m) => m.code === o.country)?.name ?? o.country}</b>
                   </address>
                 )}
-                {o.shipment?.status === "awaiting_shipment" && o.status === "paid" && o.address && <ShipForm orderId={o.id} delivery={o.delivery} />}
+                {o.shipment?.status === "awaiting_shipment" && o.status === "paid" && o.address && <ShipForm orderId={o.id} delivery={o.delivery} dropoff={dropoff} />}
                 {o.shipment?.tracking && (
                   <p className="mt-2 text-xs text-ink-2">
                     {o.shipment.carrier} · <span className="font-mono">{o.shipment.tracking}</span>
@@ -293,7 +295,7 @@ function QuestionInbox({ questions, listings }: { questions: Props["questions"];
 const carrierFor = (company: string | undefined) => (company && CARRIERS.find((c) => c !== "Other" && company.toLowerCase().startsWith(c.toLowerCase()))) || null;
 
 /** Carrier and tracking number: the buyer sees them at once and Protect starts its clock. */
-function ShipForm({ orderId, delivery }: { orderId: string; delivery: { id: string; company: string; service: string } | null }) {
+function ShipForm({ orderId, delivery, dropoff }: { orderId: string; delivery: { id: string; company: string; service: string } | null; dropoff: string | null }) {
   const router = useRouter();
   const chosen = carrierFor(delivery?.company);
   const [carrier, setCarrier] = useState<string>(chosen ?? (delivery?.id.startsWith("hub:") ? "Other" : CARRIERS[0]));
@@ -315,7 +317,11 @@ function ShipForm({ orderId, delivery }: { orderId: string; delivery: { id: stri
       {delivery && (
         <p className="rounded-2xl bg-agent/10 p-3 text-xs text-ink-2">
           The buyer chose <b className="text-ink">{delivery.company}</b> · {delivery.service}.{" "}
-          {delivery.id.startsWith("hub:") ? "Send it with our air-cargo forwarder to the hub; the courier takes it from there." : `Ship it with ${delivery.company}.`}
+          {delivery.id.startsWith("hub:")
+            ? dropoff
+              ? `It flies with our air cargo, then ${delivery.company} delivers. Drop it at: ${dropoff}. Enter the forwarder's receipt number as tracking.`
+              : "It flies with our air cargo, then the courier delivers. Message support for the drop-off address in China."
+            : `Ship it with ${delivery.company}.`}
         </p>
       )}
       <div className="flex gap-2">
