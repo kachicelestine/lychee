@@ -16,6 +16,11 @@ export interface Ledger {
   /** Posts unless a journal with the same reference exists (event handlers run at least once). */
   postOnce(journal: Journal): Promise<boolean>;
   balance(account: string): Promise<number>;
+  /**
+   * Inside a unit of work: makes other writers to this account wait until it commits, so a
+   * balance read after it is still true when the debit is written.
+   */
+  lock(account: string): Promise<void>;
 }
 
 export interface DisbursementRepository {

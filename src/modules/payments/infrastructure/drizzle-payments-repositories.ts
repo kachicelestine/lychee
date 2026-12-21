@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, or, sum } from "drizzle-orm";
+import { and, asc, desc, eq, gt, or, sql, sum } from "drizzle-orm";
 import type { Database } from "@/shared/infrastructure/database";
 import { cents } from "@/shared/kernel/money";
 import type { Disbursement } from "../domain/disbursement";
@@ -73,21 +73,34 @@ export class DrizzleInvoiceRepository implements InvoiceRepository {
 export class DrizzleLedger implements Ledger {
   constructor(private readonly db: Database) {}
 
+  /**
+   * The journal and its entries commit together (a savepoint inside a unit of work), so a crash
+   * between them can't leave a reference taken by a journal that moved no money.
+   */
   async postOnce(j: Journal) {
-    const inserted = await this.db
-      .insert(journals)
-      .values({ id: j.id, reference: j.reference, memo: j.memo, at: j.at })
-      .onConflictDoNothing({ target: journals.reference })
-      .returning({ id: journals.id });
-    if (!inserted.length) return false;
-    await this.db.insert(ledgerEntries).values(j.entries.map((e) => ({ journalId: j.id, account: e.account, amountCents: e.amount })));
-    return true;
+    return this.db.transaction(async (tx) => {
+      const inserted = await tx
+        .insert(journals)
+        .values({ id: j.id, reference: j.reference, memo: j.memo, at: j.at })
+        .onConflictDoNothing({ target: journals.reference })
+        .returning({ id: journals.id });
+      if (!inserted.length) return false;
+      await tx.insert(ledgerEntries).values(j.entries.map((e) => ({ journalId: j.id, account: e.account, amountCents: e.amount })));
+      return true;
+    });
   }
 
-  /** Writes a journal and its entries. A journal's reference is unique, so posting twice fails loudly. */
+  /** Writes a journal and its entries, together. A journal's reference is unique, so posting twice fails loudly. */
   async post(j: Journal) {
-    await this.db.insert(journals).values({ id: j.id, reference: j.reference, memo: j.memo, at: j.at });
-    await this.db.insert(ledgerEntries).values(j.entries.map((e) => ({ journalId: j.id, account: e.account, amountCents: e.amount })));
+    await this.db.transaction(async (tx) => {
+      await tx.insert(journals).values({ id: j.id, reference: j.reference, memo: j.memo, at: j.at });
+      await tx.insert(ledgerEntries).values(j.entries.map((e) => ({ journalId: j.id, account: e.account, amountCents: e.amount })));
+    });
+  }
+
+  /** A transaction-scoped advisory lock keyed on the account: Postgres releases it at commit or rollback. */
+  async lock(account: string) {
+    await this.db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${account}, 0))`);
   }
 
   /** An account's balance in cents. */

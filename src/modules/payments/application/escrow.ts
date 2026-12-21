@@ -90,12 +90,21 @@ export function makeEscrow({ ledger, disbursements, invoices, orders, wallets, r
   /** What a shop prepaid for ads and hasn't spent. */
   const adCredit = (sellerId: string) => owed(accounts.adCredit(sellerId));
 
-  async function savePayout(d: Disbursement, account: string) {
-    const j = payoutRequested({ id: newId(), payoutId: d.id, account, amount: d.amount, at: clock.now() });
-    if (!j.ok) throw new Error(j.error.message);
-    await uow.run(async (s) => {
-      await s.disbursements.save(d);
+  /**
+   * Reads the balance and debits it in one transaction that holds the account, so requests
+   * that overlap take turns and the second sees what the first took. Read outside, two
+   * requests for the whole balance would both pass the check.
+   */
+  async function withdraw(account: string, request: (available: Cents) => Result<Disbursement, DisbursementError>): Promise<Result<DisbursementView, EscrowError>> {
+    return uow.run(async (s) => {
+      await s.ledger.lock(account);
+      const d = request(money.cents(0 - (await s.ledger.balance(account))));
+      if (!d.ok) return d;
+      const j = payoutRequested({ id: newId(), payoutId: d.value.id, account, amount: d.value.amount, at: clock.now() });
+      if (!j.ok) throw new Error(j.error.message);
+      await s.disbursements.save(d.value);
       await s.ledger.post(j.value);
+      return ok(toView(d.value));
     });
   }
 
@@ -112,11 +121,16 @@ export function makeEscrow({ ledger, disbursements, invoices, orders, wallets, r
 
     /** Sponsored-listing clicks are paid from the shop's ad credit, then its balance; false if it can't cover it or was charged already. */
     async chargeAds(e: { sellerId: string; amount: Cents; reference: string }): Promise<boolean> {
-      const [credit, earnings] = await Promise.all([adCredit(e.sellerId), available(e.sellerId)]);
-      if (credit + earnings < e.amount) return false;
-      const j = adCharged({ id: newId(), ...e, fromCredit: money.cents(Math.max(0, Math.min(credit, e.amount))), at: clock.now() });
-      if (!j.ok) throw new Error(j.error.message);
-      return ledger.postOnce(j.value);
+      // Clicks charged at once take turns on the shop's money, as payouts do.
+      return uow.run(async (s) => {
+        await s.ledger.lock(accounts.seller(e.sellerId));
+        const credit = money.cents(0 - (await s.ledger.balance(accounts.adCredit(e.sellerId))));
+        const earnings = money.cents(0 - (await s.ledger.balance(accounts.seller(e.sellerId))));
+        if (credit + earnings < e.amount) return false;
+        const j = adCharged({ id: newId(), ...e, fromCredit: money.cents(Math.max(0, Math.min(credit, e.amount))), at: clock.now() });
+        if (!j.ok) throw new Error(j.error.message);
+        return s.ledger.postOnce(j.value);
+      });
     },
 
     /** ShipmentDelivered: the shop's share leaves escrow (and the creator's, if one referred the order). */
@@ -158,19 +172,13 @@ export function makeEscrow({ ledger, disbursements, invoices, orders, wallets, r
     },
 
     async requestPayout(sellerId: string, amount: Cents): Promise<Result<DisbursementView, EscrowError>> {
-      const [balance, wallet] = await Promise.all([available(sellerId), wallets.forSeller(sellerId)]);
-      const d = requestPayout({ id: newId(), sellerId, amount, available: balance, address: wallet ?? "", at: clock.now() });
-      if (!d.ok) return d;
-      await savePayout(d.value, accounts.seller(sellerId));
-      return ok(toView(d.value));
+      const wallet = await wallets.forSeller(sellerId);
+      return withdraw(accounts.seller(sellerId), (balance) => requestPayout({ id: newId(), sellerId, amount, available: balance, address: wallet ?? "", at: clock.now() }));
     },
 
     async requestCreatorPayout(accountId: string, amount: Cents): Promise<Result<DisbursementView, EscrowError>> {
-      const [balance, wallet] = await Promise.all([creatorAvailable(accountId), wallets.forCreator(accountId)]);
-      const d = requestCreatorPayout({ id: newId(), accountId, amount, available: balance, address: wallet ?? "", at: clock.now() });
-      if (!d.ok) return d;
-      await savePayout(d.value, accounts.creator(accountId));
-      return ok(toView(d.value));
+      const wallet = await wallets.forCreator(accountId);
+      return withdraw(accounts.creator(accountId), (balance) => requestCreatorPayout({ id: newId(), accountId, amount, available: balance, address: wallet ?? "", at: clock.now() }));
     },
 
     async payouts(sellerId: string, limit = 20): Promise<DisbursementView[]> {

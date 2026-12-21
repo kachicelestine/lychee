@@ -13,12 +13,26 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # A real Postgres for the race tests (src/server/race.integration.test.ts): the rest of the
+    # suite runs on in-memory PGlite, where one query runs at a time and nothing can race.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_BRAND_NAME: Lychee
       NEXT_PUBLIC_BRAND_SEAL: 荔
       NEXT_PUBLIC_BRAND_TAGLINE: Straight from the source
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      RACE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
