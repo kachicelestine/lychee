@@ -9,7 +9,7 @@
     "start": "next start",
     "preview": "tsx scripts/preview.mts",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
