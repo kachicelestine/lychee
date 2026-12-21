@@ -1,6 +1,6 @@
 # Deploying Lychee (stage 0: one free server)
 
-One Oracle Cloud Always Free ARM server runs the app, Postgres and background jobs in Docker. Cloudflare serves the site through a **Tunnel**: the server opens no web ports, and Cloudflare's edge handles TLS, caching, compression and attack filtering. Backups go to Cloudflare R2 nightly. Monthly cost: $0 plus a domain. Background: [docs/research/05](../docs/research/05-infrastructure-free-to-faang.md).
+One Oracle Cloud Always Free ARM server runs the app, Postgres and background jobs in Docker. Cloudflare serves the site through a **Tunnel**: the server opens no web ports, and Cloudflare's edge handles TLS, caching, compression and attack filtering. Backups go to Cloudflare R2 nightly. Monthly cost: $0 plus a domain. Background: [docs/research/05](../docs/research/05-infrastructure-free-to-scale.md).
 
 ```
 visitors ─▶ Cloudflare (DNS, CDN, WAF, R2) ◀── tunnel (outbound) ── cloudflared ─┐
@@ -99,7 +99,7 @@ Ask, photo search and translation run on Gemini. Create an API key at aistudio.g
 
 ## Limits of this stage, and what's next
 
-- **One server:** a host failure means downtime until it's replaced and restored. That's acceptable before revenue. Stage 1 adds a second app server and managed Postgres with point-in-time recovery ([research 05](../docs/research/05-infrastructure-free-to-faang.md#stage-1-first-revenue-50300month)).
+- **One server:** a host failure means downtime until it's replaced and restored. That's acceptable before revenue. Stage 1 adds a second app server and managed Postgres with point-in-time recovery ([research 05](../docs/research/05-infrastructure-free-to-scale.md#stage-1-first-revenue-50300month)).
 - **Deploys restart the app** for a few seconds. Two instances behind the tunnel (stage 1) remove that gap. `deploymentId` already makes open pages reload cleanly across versions.
 - **Backups are nightly** (up to 24 h of data at risk). Stage 1 adds continuous WAL archiving to R2.
 - **Videos are encoded on the same server** (ffmpeg, one at a time, `ENCODE_THREADS` cores). A minute of phone video takes roughly a minute on 2 OCPUs. When uploads outgrow that, run the `worker` profile on a second free instance with `JOBS=off` on the app, or move encoding to a managed service behind the same `VideoEncoder` port.

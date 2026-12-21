@@ -1,4 +1,4 @@
-# 05 · Infrastructure: from $0 to FAANG-grade
+# 05 · Infrastructure: from $0 to large scale
 
 ## What Next.js actually needs
 
@@ -114,7 +114,7 @@ Paid-but-cheap alternatives to know:
 - **Compliance:** SOC 2 groundwork; data-processing agreements; data residency where required ([06](06-risks-compliance.md)).
 - **Peak readiness:** Shopify-style scale tests at forecast peak before every big sale (11.11, Black Friday) ([02](02-how-the-giants-scaled.md#shopify-a-modular-monolith-at-black-friday-scale)).
 
-## Stage 3: FAANG-grade ($50k+/month, funded by revenue)
+## Stage 3: scale ($50k+/month, funded by revenue)
 
 **Trigger:** millions of daily users across continents, regulatory data residency, or a single region's outage becoming unaffordable.
 

@@ -1,12 +1,13 @@
 # Roadmap
 
-We are in the **design phase**: every feature below is built as real UI running on fixture data (`src/fixtures`). Accounts, payments, search infrastructure and the database come in the functionality phase, after we agree the tech stack.
+Lychee was built in two phases.
 
-Status: ✅ built on fixtures · 🚧 in progress · ⬜ planned
+- **Phase 1, design (complete 24 Oct 2026).** All 43 design items were built as real UI running on fixture data (`src/fixtures`), so the product could be judged before any backend existed.
+- **Phase 2, functionality.** The fixtures are being replaced with the real system: PostgreSQL, accounts, stablecoin payments, fulfilment and escrow, seller and admin tools. Most of it is built; what remains is marked ⬜. Screens for parts not yet built still read fixtures through `src/lib` and say so in a comment. ARCHITECTURE.md's Status section lists what is built by bounded context.
 
-**Phase 1 is complete:** all 43 design items below are built on fixtures (24 Oct 2026). Next step: agree the tech stack, then start Phase 2.
+Status: ✅ done · ⬜ planned. In Phase 1, done means built as UI on fixture data; in Phase 2, it means working end to end on PostgreSQL.
 
-## Built so far
+## The design at a glance
 
 - For You feed: the video gets the whole screen, with a product peek docked beside a minimized tab bar.
 - Shop sheet with Shop / Social / Details / More tabs (phone sheet, desktop side panel).

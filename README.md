@@ -4,7 +4,7 @@
 
 A social-commerce marketplace: shoppable videos, live rooms and factory-direct prices on goods made in China, delivered to any country and paid in dollar stablecoins. Buyers' money is held in escrow and released to each shop when its parcel arrives.
 
-One Next.js app split into 16 bounded contexts, on PostgreSQL. ~62k lines of TypeScript, 50 migrations, 78 test files.
+One Next.js 16 app split into 16 bounded contexts, on PostgreSQL 18 through Drizzle ORM, with Zod at the edges and Vitest. ~62k lines of TypeScript, 50 migrations, 78 test files.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">

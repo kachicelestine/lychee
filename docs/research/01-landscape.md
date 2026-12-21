@@ -90,7 +90,7 @@ The winners do both. Douyin built "shelf" search and storefronts on top of its v
 
 - **Model:** no seller commission; revenue comes from logistics markup and ads. Its own logistics network (Valmo) carries about 65% of orders, bringing logistics cost to about ₹45 per order. Average order value fell to about ₹274 while orders rose to 1.83B ([Zerodha Daily Brief](https://thedailybrief.zerodha.com/p/inside-meeshos-ipo), [HDFC IPO note](https://www.hdfcsec.com/hsl.docs/Meesho%20Ltd%20IPO%20Note-202512021622101142058.pdf), secondary).
 - **Cloud:** Meesho is spending about ₹1,390 crore to cut reliance on external cloud vendors.
-- **Lesson:** in price-sensitive markets, **cost per order is the business.** Server cost, support cost and logistics cost per order must be tracked from launch (see [05](05-infrastructure-free-to-faang.md)).
+- **Lesson:** in price-sensitive markets, **cost per order is the business.** Server cost, support cost and logistics cost per order must be tracked from launch (see [05](05-infrastructure-free-to-scale.md)).
 
 ### Mercado Libre (Latin America)
 

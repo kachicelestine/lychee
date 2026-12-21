@@ -60,7 +60,7 @@ This is an engineering map of the rules that shape the product. It is not legal 
   - Data minimisation (we already avoid passwords and store hashed codes).
   - A personal-data inventory per context.
   - Account export and delete.
-  - Processor agreements with every vendor in [05](05-infrastructure-free-to-faang.md).
+  - Processor agreements with every vendor in [05](05-infrastructure-free-to-scale.md).
   - Standard contractual clauses for transfers.
   - At stage 3, region-homed user data in cells.
 

@@ -28,7 +28,7 @@ The pattern across every case: **they started simple, scaled the database before
   - Business data is split into about 100 units by a key such as user ID. Each unit is about 1% of the service and runs its own copy of the business logic.
   - Shared data lives in a global zone, mirrored to each city.
   - Units fail independently, and multi-city active-active runs on Paxos consensus ([OceanBase talk](https://en.oceanbase.com/blog/2596911872)).
-- **Transfers:** this is the end state (stage 3 in [05](05-infrastructure-free-to-faang.md)). The decision that makes it possible later is cheap now: **every row that belongs to a user, seller or order should carry the key we'd partition by** (account ID or seller ID), and cross-partition joins should be rare. Our schemas mostly do this already.
+- **Transfers:** this is the end state (stage 3 in [05](05-infrastructure-free-to-scale.md)). The decision that makes it possible later is cheap now: **every row that belongs to a user, seller or order should carry the key we'd partition by** (account ID or seller ID), and cross-partition joins should be rare. Our schemas mostly do this already.
 
 ## AWS's generalisation: cell-based architecture
 

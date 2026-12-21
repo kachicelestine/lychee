@@ -1,4 +1,4 @@
-# Research: building a TikTok × Amazon marketplace that starts free and scales to FAANG level
+# Research: building a TikTok × Amazon marketplace that starts free and scales stage by stage
 
 Researched 24 October 2026. Prices, free tiers and laws move fast; every figure links to its source, and anything taken from a secondary source (blogs, aggregators) is marked as such. Re-check a number before you spend money on it.
 
@@ -10,7 +10,7 @@ Researched 24 October 2026. Prices, free tiers and laws move fast; every figure 
 | [02 How the giants scaled](02-how-the-giants-scaled.md) | Engineering case studies: Amazon, Shopify, Alibaba, Instagram, Notion, Figma, Discord, Walmart, Meesho, ByteDance, Meta, Pinterest |
 | [03 Feed, video and live](03-feed-video-live.md) | Recommendation systems, the short-video pipeline, live streaming, and the mobile app question |
 | [04 Commerce core](04-commerce-core.md) | Catalog, search, checkout, stablecoin payments, order workflows, cross-border logistics, trust and ads |
-| [05 Infrastructure: free to FAANG](05-infrastructure-free-to-faang.md) | What Next.js needs to scale, every free tier that matters (and its catches), and a stage-by-stage plan with costs and triggers |
+| [05 Infrastructure: from $0 to large scale](05-infrastructure-free-to-scale.md) | What Next.js needs to scale, every free tier that matters (and its catches), and a stage-by-stage plan with costs and triggers |
 | [06 Risks and compliance](06-risks-compliance.md) | Crypto rules, marketplace laws, customs, data protection, content safety |
 | [Sources](sources.md) | Everything cited, grouped by topic |
 
@@ -23,7 +23,7 @@ Researched 24 October 2026. Prices, free tiers and laws move fast; every figure 
 - behind Cloudflare's free CDN;
 - with media in Cloudflare R2 (10 GB free, egress always free; [R2 pricing](https://developers.cloudflare.com/r2/pricing/)).
 
-It has no redundancy, which is acceptable before revenue and not after. Plan details are in [05](05-infrastructure-free-to-faang.md).
+It has no redundancy, which is acceptable before revenue and not after. Plan details are in [05](05-infrastructure-free-to-scale.md).
 
 **3. Video is the cost that can sink us, and also where we can be cheapest.** Cloudflare's terms let you serve video through the free CDN only when the files live on a Cloudflare service such as R2 ([Cloudflare](https://blog.cloudflare.com/updated-tos/)). R2 egress is free, so videos we transcode ourselves into HLS (with ffmpeg) and store in R2 cost storage only, however often they're watched. Managed options cost per minute:
 - Cloudflare Stream: $1 per 1,000 minutes delivered.
@@ -62,7 +62,7 @@ The lesson: build for all 249 countries, but launch and win in a few, keep the c
 - Nigeria's Investments and Securities Act 2025 treats virtual assets as securities under SEC oversight ([Mondaq](https://www.mondaq.com/nigeria/securities/1619460/isa-2025-what-investors-need-to-know-about-nigerias-new-capital-market-law)).
 - The EU's DSA requires marketplaces to verify trader identity (Art. 30), with an exemption for small platforms.
 
-## Recommended path (detail in [05](05-infrastructure-free-to-faang.md))
+## Recommended path (detail in [05](05-infrastructure-free-to-scale.md))
 
 | Stage | When | Runs on | Monthly cost |
 |---|---|---|---|
@@ -73,7 +73,7 @@ The lesson: build for all 249 countries, but launch and win in a few, keep the c
 
 Each stage is triggered by measured limits (CPU, p95 latency, database size, on-call pain), not by the calendar. Skipping ahead burns money; staying too long burns customers.
 
-## Decisions for you
+## Open decisions (as of October 2026)
 
 1. **Hosting at stage 0:** self-host on Oracle Always Free plus Cloudflare ($0, more work, single point of failure), or Vercel Pro ($20/month plus usage, least work, allowed for commercial use).
 2. **Payment rails:** stablecoins only (current decision), or add mobile money or cards in launch markets. Bitcoin is 89% of crypto purchases in Nigeria, and stablecoins are about 43% of the region's crypto volume ([04](04-commerce-core.md)). Many buyers will still expect M-Pesa, MTN MoMo or bank transfer.
