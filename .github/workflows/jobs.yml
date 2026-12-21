@@ -3,6 +3,8 @@ name: Background jobs
 # Vercel has no long-running process, so this runs the app's background work on a schedule.
 # GitHub runs it about every 5 minutes. For once a minute, point cron-job.org (free) at the
 # same URL with the same header; both can run together. See deploy/VERCEL.md.
+# Off until the repository variable RUN_JOBS is "true": every scheduled run is billed as at
+# least a minute on a private repository, whether or not there is a site to call.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -10,6 +12,7 @@ on:
 
 jobs:
   tick:
+    if: ${{ vars.RUN_JOBS == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
