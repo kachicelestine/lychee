@@ -344,6 +344,13 @@
       "when": 1793625526458,
       "tag": "0048_order_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1793632884304,
+      "tag": "0049_ui_translations",
+      "breakpoints": true
     }
   ]
 }

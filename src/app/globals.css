@@ -480,3 +480,11 @@ body {
 @utility top-safe {
   top: max(env(safe-area-inset-top), 12px);
 }
+
+/*
+ * Right-to-left pages (Arabic, Hebrew…) still show English: listings, names, numbers. Each
+ * line takes its direction from its own text, so "40 h case" doesn't come out "h case 40".
+ */
+:root[dir="rtl"] :where(p, h1, h2, h3, h4, li, dt, dd, b, strong, span, a, label, button, figcaption) {
+  unicode-bidi: plaintext;
+}

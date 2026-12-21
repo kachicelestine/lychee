@@ -73,6 +73,19 @@ export const askThreads = platformSchema.table("ask_threads", {
   updatedAt: timestamp({ withTimezone: true }).notNull(),
 });
 
+/** The interface's own words in other languages, machine-translated once (see server/ui-translations.ts). */
+export const uiTranslations = platformSchema.table(
+  "ui_translations",
+  {
+    lang: text().notNull(),
+    /** The English text, as it is in src/i18n/catalog.json. */
+    source: text().notNull(),
+    text: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.lang, t.source] })],
+);
+
 /** Text people wrote, translated once per language so the same words never cost twice. */
 export const translations = platformSchema.table("translations", {
   /** SHA-256 of the language and the text. */

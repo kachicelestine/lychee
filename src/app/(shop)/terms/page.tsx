@@ -65,7 +65,7 @@ export default function TermsPage() {
       </p>
 
       <h2>Changes and ending</h2>
-      <p>We may update these terms and will show the new date here. You can close your account at any time from your profile.{brand.jurisdiction ? ` These terms are governed by the laws of ${brand.jurisdiction}.` : ""}</p>
+      <p>We may update these terms and will show the new date here. You can close your account at any time from your profile. Pages in other languages are machine translations for convenience; where they differ, the English text applies.{brand.jurisdiction ? ` These terms are governed by the laws of ${brand.jurisdiction}.` : ""}</p>
 
       <h2>Contact</h2>
       <p>

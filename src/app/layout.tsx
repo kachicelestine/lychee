@@ -5,6 +5,7 @@ import { AppShellExtras } from "@/components/shell/app-shell-extras";
 import { CommandPaletteLoader } from "@/components/shell/command-palette-loader";
 import { FlyToBag } from "@/components/shell/fly-to-bag";
 import { ReferralCapture } from "@/components/shell/referral-capture";
+import { Translator } from "@/components/i18n/translator";
 import { brand } from "@/config/brand";
 import { serverEnv } from "@/config/server-env";
 import { packMarkets } from "@/lib/markets-wire";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <AppShellExtras />
           <CommandPaletteLoader />
           <ReferralCapture />
+          <Translator />
         </StoreProvider>
       </body>
     </html>

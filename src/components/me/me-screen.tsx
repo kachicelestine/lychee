@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Icon, type IconName } from "@/components/icon";
 import { ShipTo } from "@/components/market/ship-to";
+import { LanguagePicker } from "@/components/i18n/language-picker";
 import { InstallCard } from "@/components/me/install-card";
 import { ShipmentPill } from "@/components/orders/shipment-pill";
 import { useMoney } from "@/components/price";
@@ -225,6 +226,8 @@ export function MeScreen({
           </ul>
         )}
       </section>
+
+      <LanguagePicker />
 
       <section aria-labelledby="appearance" className="glass flex flex-col gap-4 rounded-[28px] p-4">
         <div>

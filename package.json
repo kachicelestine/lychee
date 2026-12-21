@@ -20,7 +20,8 @@
     "worker": "tsx --conditions=react-server --env-file-if-exists=.env scripts/worker.mts",
     "build:ops": "tsx scripts/build-ops.mts",
     "data:countries": "tsx --env-file-if-exists=.env scripts/data/build-countries.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "i18n:extract": "tsx scripts/i18n-extract.mts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.10",

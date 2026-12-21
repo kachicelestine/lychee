@@ -19,6 +19,8 @@ export const LIMITS = {
   "account.write": [120, 60],
   /** Searches, per IP. */
   search: [120, 60],
+  /** Interface strings sent for translation, per IP (each request carries up to 200). */
+  i18n: [30, 60],
   /** Likes, votes and shares, per account (or IP for shares). */
   "content.react": [300, 60],
   /** Comments and questions, per account. */

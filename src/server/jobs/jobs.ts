@@ -7,6 +7,7 @@ import { revalidateTags } from "../internal";
 import type { Message } from "@/modules/notifications";
 import type { DepositMoney } from "@/modules/engagement";
 import { settleDepositMoney } from "../deposits";
+import { warmLanguages } from "../ui-translations";
 import { cents } from "@/shared/kernel/money";
 import { categoryVideosTag, commentsTag, CONTENT_TAG, FEED_TAG, MARKETS_TAG, productTag, questionsTag, reviewsTag, sellerReviewsTag, sellerTag, sellerVideosTag } from "../cache-tags";
 
@@ -381,6 +382,8 @@ function recurringJobs(app: Services, dispatcher: OutboxDispatcher): ScheduledJo
     },
     { name: "rate-limits.prune", everyMs: DAY / 24, run: async () => void (await app.rateLimiter.prune(new Date(Date.now() - DAY))) },
     { name: "ads.viewers.prune", everyMs: DAY / 4, run: async () => void (await app.ads.pruneViewers()) },
+    // The interface in more languages, a few batches at a time (see server/ui-translations.ts).
+    { name: "i18n.warm", everyMs: 10 * 60_000, run: async () => void (await warmLanguages()) },
   ];
 }
 
