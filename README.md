@@ -1,9 +1,40 @@
 # Lychee
 
-Shoppable videos, live rooms and factory-direct prices on everything made in China, delivered to any country, paid in dollar stablecoins.
+[![CI](https://github.com/kachicelestine/yuan/actions/workflows/ci.yml/badge.svg)](https://github.com/kachicelestine/yuan/actions/workflows/ci.yml)
 
-- **ARCHITECTURE.md**: how the code is organised and why (clean architecture, bounded contexts, the rules lint enforces).
-- **ROADMAP.md**: what's built, what's next.
+A social-commerce marketplace: shoppable videos, live rooms and factory-direct prices on goods made in China, delivered to any country and paid in dollar stablecoins. Buyers' money is held in escrow and released to each shop when its parcel arrives.
+
+One Next.js app split into 16 bounded contexts, on PostgreSQL. ~62k lines of TypeScript, 50 migrations, 78 test files.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img alt="People reach one Next.js app over HTTPS. Inside it, routes and UI call a composition root that wires 16 bounded contexts. The app and a worker share PostgreSQL 18, which holds the escrow ledger, the outbox and job schedules. Blockchains, storage, live video and email sit behind ports." src="docs/architecture-light.svg" width="100%">
+</picture>
+
+- **[ARCHITECTURE.md](ARCHITECTURE.md)**: the layout, the dependency rule ESLint enforces, and 22 recorded decisions with their reasons.
+- **[ROADMAP.md](ROADMAP.md)**: what's built, what's next.
+
+## Where to look
+
+The parts that are hard to get right, the mechanism behind each, and the test that holds it.
+
+**Money moves once.** Escrow is a double-entry ledger. Every journal carries a reference naming its cause (`release:<order>:<shop>`, `refund:<order>:<shop>`, `payout:<id>`), unique in the database, and `postOnce` is `INSERT … ON CONFLICT DO NOTHING` with the entries in the same transaction. Every event handler can therefore run twice, in any order, and the books come out the same.
+[`DrizzleLedger`](src/modules/payments/infrastructure/drizzle-payments-repositories.ts) · [`escrow.ts`](src/modules/payments/application/escrow.ts) · tests: [Protect end to end](src/server/protect.integration.test.ts)
+
+**Concurrency is tested where it can actually race.** The integration suite runs on in-memory Postgres, which executes one query at a time, so it can't catch a race. [`race.integration.test.ts`](src/server/race.integration.test.ts) fires the same request twelve times at once against a real Postgres, for each guarantee that depends on locking: one release per delivery, one payout per balance, one order per coupon, one charge per covered ad tap, one delivery per outbox event. It found a real bug: twelve overlapping payout requests for a shop's whole balance paid out eleven times, because the balance was read outside the transaction that debited it. The fix holds a per-account advisory lock for the read and the write ([decision 22](ARCHITECTURE.md#decisions)). CI runs it against a Postgres 18 service.
+
+**Events are never lost and never sent for work that rolled back.** Use cases write domain events to `platform.outbox` in the same transaction as the change. Dispatchers claim rows with `FOR UPDATE SKIP LOCKED` under a lease, retry with exponential backoff, keep failures for inspection, and claim only the topics they handle, so an older instance mid-deploy can't swallow a newer event.
+[`outbox.ts`](src/shared/infrastructure/outbox.ts) · tests: [outbox and scheduler](src/shared/infrastructure/platform.integration.test.ts)
+
+**Stablecoin payments without a payment processor.** Each invoice asks for its total plus a tag below one cent (1 to 9,999 base units), so a transfer of that exact amount to the treasury identifies the invoice, even when the buyer types the amount by hand. One `PaymentNetwork` port, three adapters: Base through JSON-RPC logs, Solana through finalized token balances, Tron through TronGrid. Development uses a simulated network with the same interface.
+[`invoice.ts`](src/modules/payments/domain/invoice.ts) · [`base-usdc-network.ts`](src/modules/payments/infrastructure/base-usdc-network.ts) · tests: [Base](src/modules/payments/infrastructure/base-usdc-network.test.ts), [Solana and Tron](src/modules/payments/infrastructure/solana-tron-networks.test.ts)
+
+**One ranked feed, cut into cacheable pages.** Each video's engagement per view is smoothed toward the catalog's typical rate by a prior worth 200 views, so a video with 3 views and 2 likes can't outrank a proven one; that is multiplied by a freshness curve, and every fourth slot goes to the newest video still under 500 views, or nothing new could earn its way up. The ranking is deterministic, computed once a minute and shared, and pages are cut from it, so a cached page and the next one agree.
+[`ranking.ts`](src/modules/content/domain/ranking.ts) · tests: [ranking](src/modules/content/domain/ranking.test.ts)
+
+**A one-second budget on a mid-range phone.** First paint and largest paint within 1 s at Fast 4G with a 4x slower CPU, cold cache. Inlined CSS, photos served from the app's own origin (a second connection costs about 0.6 s on a slow network), images capped at 2x density, and less JavaScript, each choice measured before it stayed ([decision 13](ARCHITECTURE.md#decisions)).
+
+**Boundaries that hold.** Each context is domain → application → infrastructure, and modules reach each other only through their `index.ts`. ESLint fails CI when an import breaks the rule ([`eslint.config.mjs`](eslint.config.mjs)).
 
 ## Run it
 
@@ -33,7 +64,7 @@ Run `pnpm db:migrate` again whenever a new migration lands in `drizzle/`. If the
 | Command | What it does |
 |---|---|
 | `pnpm check` | Type-check, lint (including architecture boundaries) and run every test |
-| `pnpm test` | Unit tests, plus integration tests against in-memory Postgres |
+| `pnpm test` | Unit tests, plus integration tests against in-memory Postgres. With `RACE_DATABASE_URL` set to a Postgres server it may create databases on, the race tests run too |
 | `pnpm build` | Production build |
 | `pnpm preview` | Production build, then serve it on port 3000: how the app really performs |
 | `pnpm db:generate` | Generate a migration after changing a `schema.ts` |
