@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     // stylesheet. A/B-tested on a 4G phone: first paint 0.15–0.45 s sooner on most pages,
     // for ~60 KB more HTML per full page load (Next 16 also copies the CSS into the RSC data).
     inlineCss: true,
+    // `next dev` and `next build` remind about Next.js releases that fix a security advisory.
+    agentUpgrade: "security",
   },
   async headers() {
     return [
